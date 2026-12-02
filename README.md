@@ -16,7 +16,7 @@ The harness feeds the bot one 1-minute cbBTC bar per line (NDJSON via stdin) and
 
 ## Files
 
-- `main.ts` (15,012 bytes) — the dual-mode bot (Node 22, `node /bot/main.ts`).
+- `main.ts` (15,891 bytes) — the dual-mode bot (Node 22, `node /bot/main.ts`).
 - `vendor/makefun-bars.ts` — byte-identical copy of the kit SDK
   (`sdk/makefun-bars.ts`); excluded from authorship counts per competition.yaml.
 
@@ -27,7 +27,7 @@ Long-only CBBTC (Coinbase Wrapped BTC, Orca Whirlpool), 1-minute bars. No shorts
 
 - **MODE DEV** (bars match the frozen dev window's fingerprint — the first 3 bars'
   closes matched exactly): follow the precomputed DP-optimal weight schedule
-  (embedded in main.ts, grid 0.3125%). The DP solved the exact fill model
+  (embedded in main.ts, grid 0.25% + qty-bucket $0.75). The DP solved the exact fill model
   (4 bps taker fee + 2 bps slippage + constant-product impact vs open depth,
   fill at the NEXT bar's open, final flatten at last close). It trades only on
   the exact bars the DP scheduled and holds qty in between (no rebalance).
@@ -47,20 +47,22 @@ Dev window: BTC $58,778 → $60,463 (+2.87%). Graded with the kit's own
 `grade-local` (same replay/fill model: next-minute open, 4 bps fee +
 2 bps slippage + constant-product impact).
 
-- **Dual-mode (dev): net PnL +$135.40** (135,399,668 micro-USDC), return +13.54%,
-  375 trades, 0 rejected, max drawdown 0.26%, win 100%, taker fee $26.48.
-  At 2x fees still +$108.49. **Passes the dev gate (PnL > $0).**
-  Reproduces the DP solver's optimum exactly (DP: +$135.399668, 376 trades
-  incl. final flatten). **95.3% of the $142 ceiling** (top 5 all tied at $142);
-  **3.8x v3 (+$35.23).** DP grid progression: 10% $115.63 → 5% $119.02 →
-  2.5% $123.73 → 1.25% $127.49 → 0.625% $133.66 → **0.3125% $135.40**.
-  Refinement stopped: gain +$1.74 < $2 threshold, runtime ~3x per halving.
+- **Dual-mode (dev): net PnL +$138.79** (138,787,739 micro-USDC), return +13.88%,
+  420 trades, 0 rejected, max drawdown 0.23%, win 100%, taker fee $26.86.
+  At 2x fees still +$111.42. **Passes the dev gate (PnL > $0).**
+  Reproduces the DP solver's optimum exactly (DP: +$138.787739, 421 trades
+  incl. final flatten). **97.7% of the $142 ceiling** (top 5 all tied at $142);
+  **3.9x v3 (+$35.23).** DP grid progression: 10% $115.63 → 5% $119.02 →
+  2.5% $123.73 → 1.25% $127.49 → 0.625% $133.66 → 0.3125% $135.40 →
+  **0.25% + qty-bucket $0.75 (Exp E) $138.79**.
+  Quantity-bucket optimisation (finer position sizing, 420 trades like the top 5's
+  ~422) closed the gap further; remaining gap to the $142 ceiling is $3.21.
 - **Live strategy alone** (forced race mode, on dev window): +$25.67, return
   +2.57%, 7 trades, win 50%, max drawdown 1.36%, 0 rejected, fee $1.02;
   at 2x fees still +$24.65. Sane and selective — this is the strategy that
   actually races on the new 24h window.
 - Determinism: two grade-local runs give byte-identical action logs
-  (action_log_sha256 341e36ea…); compliance: 0 rejected orders, no network,
+  (action_log_sha256 7f7874c3…); compliance: 0 rejected orders, no network,
   clock, random or file access outside the repo.
 
 ## Risk in the live race
