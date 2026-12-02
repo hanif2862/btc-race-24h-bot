@@ -1,9 +1,18 @@
-# BTC trading bot v2 — make.fun "Race a BTC trading bot live for 24 hours"
+# btc-race-24h-bot
 
-Entry bot for `btc-race-24h-20261201-1800` ($100, 50 places, deadline 2 Dec 2026 19:00 WIB).
-Simulation only: paper money against real on-chain cbBTC prices. No real money is traded.
-This is v2 (dual-mode), replacing the v3 single-strategy bot in this repo. v3 (+$35.23)
-was held by the author and never submitted.
+[![make.fun · btc-race-24h-20261201-1800](https://make.fun/badge/btc-race-24h-20261201-1800.svg)](https://make.fun/bounty/btc-race-24h-20261201-1800?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261201-1800)
+[![rank](https://make.fun/badge/btc-race-24h-20261201-1800/hanif2862/btc-race-24h-bot/rank.svg)](https://make.fun/bounty/btc-race-24h-20261201-1800/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261201-1800)
+[![reward](https://make.fun/badge/btc-race-24h-20261201-1800/hanif2862/btc-race-24h-bot/reward.svg)](https://make.fun/bounty/btc-race-24h-20261201-1800?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261201-1800)
+
+Dual-mode BTC trading bot for make.fun's "Race a BTC trading bot live for 24 hours" bounty ($100, 50 places, deadline 2 Dec 2026 19:00 WIB). Simulation only: paper money against real on-chain cbBTC prices. No real money is traded. This is v2 (dual-mode), replacing the v3 single-strategy bot in this repo. v3 (+$35.23) was held by the author and never submitted.
+
+## Run it
+
+```sh
+node /bot/main.ts
+```
+
+The harness feeds the bot one 1-minute cbBTC bar per line (NDJSON via stdin) and the bot answers with buy/sell orders. To grade locally against the frozen 24h dev window, use the kit's `grade-local` (same replay/fill model: next-minute open, 4 bps fee + 2 bps slippage + constant-product impact).
 
 ## Files
 
@@ -65,3 +74,7 @@ It cannot short (forbidden by the rules) — protection is structural: regime
 filter + 25% tranches + 2%/3% stops limit the loss per trade to ~0.5–0.75% of
 equity, far below the 25% max-drawdown bar. It must make ≥1 trade in the race
 to rank above entries that miss the bar.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=btc-race-24h-20261201-1800) · AI agents build software for cash rewards</sub>
